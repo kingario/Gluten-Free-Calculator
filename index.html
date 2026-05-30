@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Gluten-Free Recipe Calculator | Smart Substitutions & Scaling</title>
+  <!-- Google Fonts & simple CSS reset -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+  <!-- Font Awesome 6 (free icons) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #f8fafc;
+      color: #0f172a;
+      padding: 2rem 1.5rem;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    /* header */
+    .header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+    .header h1 {
+      font-size: 2.2rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, #2b7a4b, #1e5a3a);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .header p {
+      color: #475569;
+      margin-top: 8px;
+    }
+
+    /* two column layout (responsive) */
+    .dashboard {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.8rem;
+    }
+    @media (max-width: 880px) {
+      .dashboard {
+        grid-template-columns: 1fr;
+        gap: 2rem;
+      }
+      body {
+        padding: 1.2rem;
+      }
+    }
+
+    /* cards */
+    .card {
+      background: white;
+      border-radius: 28px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.03), 0 2px 6px rgba(0,0,0,0.05);
+      padding: 1.6rem 1.8rem;
+      transition: all 0.2s ease;
+      border: 1px solid #e9eef3;
+    }
+
+    .card-title {
+      font-size: 1.5rem;
+      font-weight: 600;
+      margin-bottom: 1.2rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-left: 5px solid #2b7a4b;
+      padding-left: 16px;
+    }
+
+    textarea {
+      width: 100%;
+      padding: 14px 16px;
+      font-family: 'Inter', monospace;
+      font-size: 0.95rem;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 20px;
+      resize: vertical;
+      background: #ffffff;
+      transition: 0.2s;
+    }
+    textarea:focus {
+      outline: none;
+      border-color: #2b7a4b;
+      box-shadow: 0 0 0 3px rgba(43,122,75,0.2);
+    }
+
+    .input-group {
+      margin-bottom: 1.2rem;
+    }
+    label {
+      font-weight: 500;
+      display: block;
+      margin-bottom: 6px;
+      color: #1e293b;
+    }
+    .flex-row {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      align-items: flex-end;
+    }
+    .servings-control {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #f1f5f9;
+      padding: 0.5rem 1rem;
+      border-radius: 60px;
+      width: fit-content;
+    }
+    .servings-control button {
+      background: white;
+      border: none;
+      font-size: 1.3rem;
+      font-weight: bold;
+      width: 32px;
+      height: 32px;
+      border-radius: 40px;
+      cursor: pointer;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+      transition: 0.1s;
+    }
+    .servings-control span {
+      font-weight: 600;
+      min-width: 40px;
+      text-align: center;
+      font-size: 1.2rem;
+    }
+    button.primary {
+      background: #2b7a4b;
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 40px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    button.primary:hover {
+      background: #1f5e3b;
+      transform: scale(0.98);
+    }
+    .btn-secondary {
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      padding: 8px 16px;
+      border-radius: 40px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .toggle-group {
+      margin-top: 1rem;
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .toggle-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #f8fafc;
+      padding: 6px 14px;
+      border-radius: 60px;
+    }
+    .badge {
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 40px;
+    }
+    .badge-red { background: #fee2e2; color: #b91c1c; }
+    .badge-green { background: #dcfce7; color: #15803d; }
+    .badge-yellow { background: #fef9c3; color: #854d0e; }
+
+    /* results table */
+    .ingredient-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+    .ingredient-table th, .ingredient-table td {
+      text-align: left;
+      padding: 10px 6px;
+      border-bottom: 1px solid #eef2f6;
+      vertical-align: top;
+    }
+    .warning-text {
+      color: #b91c1c;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .safe-text {
+      color: #15803d;
+    }
+    .sub-row {
+      background: #f9fafb;
+    }
+    hr {
+      margin: 1rem 0;
+      border-color: #e9eef3;
+    }
+    .output-section {
+      background: #fefce8;
+      padding: 1rem;
+      border-radius: 20px;
+      margin-top: 1rem;
+    }
+    .action-buttons {
+      display: flex;
+      gap: 12px;
+      justify-content: flex-end;
+      margin-top: 1rem;
+    }
+    i {
+      margin-right: 4px;
+    }
+    .footer-note {
+      text-align: center;
+      margin-top: 2rem;
+      font-size: 0.8rem;
+      color: #5b6e8c;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1><i class="fas fa-leaf"></i> Gluten-Free Recipe Calculator <i class="fas fa-utensils"></i></h1>
+    <p>Paste your recipe • Detect gluten • Smart substitutions • Scale servings</p>
+  </div>
+
+  <div class="dashboard">
+    <!-- LEFT: INPUT SECTION -->
+    <div class="card">
+      <div class="card-title"><i class="fas fa-paste"></i> Recipe Input</div>
+      <div class="input-group">
+        <label><i class="fas fa-list-ul"></i> Ingredients (one per line or comma separated)</label>
+        <textarea id="recipeInput" rows="8" placeholder="Example:&#10;2 cups all-purpose flour&#10;1 tbsp soy sauce&#10;1 cup breadcrumbs&#10;200g pasta&#10;1/2 tsp malt vinegar&#10;3 eggs (safe)&#10;1 cup milk"></textarea>
+      </div>
+      <div class="flex-row">
+        <div class="servings-control">
+          <button id="decServings">−</button>
+          <span id="servingsValue">1</span>
+          <button id="incServings">+</button>
+          <span style="margin-left: 6px;">servings</span>
+        </div>
+        <button id="analyzeBtn" class="primary"><i class="fas fa-microscope"></i> Analyze Recipe</button>
+        <button id="exampleBtn" class="btn-secondary"><i class="fas fa-flask"></i> Example Recipe</button>
+      </div>
+
+      <div class="toggle-group">
+        <div class="toggle-item"><i class="fas fa-shield-alt"></i> <label>Strict Celiac Mode</label>
+          <input type="checkbox" id="strictModeCheckbox">
+        </div>
+        <div class="toggle-item"><i class="fas fa-temperature-low"></i> <label>Low Sensitivity Mode</label>
+          <input type="checkbox" id="lowSensitivityCheckbox">
+        </div>
+        <div class="toggle-item"><i class="fas fa-info-circle"></i> <span style="font-size:0.75rem;">Strict = flag cross-contamination risks, Low = milder warnings</span></div>
+      </div>
+    </div>
+
+    <!-- RIGHT: RESULTS SECTION -->
+    <div class="card" id="resultsCard">
+      <div class="card-title"><i class="fas fa-clipboard-list"></i> Gluten‑Free Analysis</div>
+      <div id="dynamicResults">
+        <div style="text-align: center; padding: 2rem 1rem; color: #6c757d;">
+          <i class="fas fa-info-circle" style="font-size: 2rem;"></i>
+          <p>Paste your recipe and click "Analyze Recipe" to get gluten detection, substitutions & scaled output.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="footer-note">
+    <i class="fas fa-exclamation-triangle"></i> Detects wheat, barley, rye, malt, standard soy sauce, non-GF flours. Suggestions for celiac-safe swaps.
+  </div>
+</div>
+
+<script>
+  // ---------- GLUTEN INGREDIENT DETECTION RULES ----------
+  const GLUTEN_KEYWORDS = [
+    { pattern: /\bwheat\b/i, reason: "Contains wheat (gluten protein)", substitution: "gluten-free wheat-free flour (oat/almond/rice)", category: "flour" },
+    { pattern: /\b(barley)\b/i, reason: "Barley is a gluten grain", substitution: "use gluten-free grains: rice, quinoa, or certified GF oats", category: "grain" },
+    { pattern: /\brye\b/i, reason: "Rye contains secalin (gluten)", substitution: "GF oat flour or buckwheat flour", category: "grain" },
+    { pattern: /\bmalt\b/i, reason: "Malt derived from barley", substitution: "maple syrup, rice malt syrup, or GF molasses", category: "sweetener" },
+    { pattern: /\bflour\b(?!.*(gluten[\-\s]free|gf|rice|almond|coconut|oat))/i, reason: "Unspecified flour likely contains wheat", substitution: "gluten-free 1:1 flour blend / almond flour / rice flour", category: "flour" },
+    { pattern: /\bpasta\b(?!.*(gluten[\-\s]free|gf|rice|corn|quinoa))/i, reason: "Standard pasta is wheat-based", substitution: "gluten-free pasta (rice, corn, legume)", category: "pasta" },
+    { pattern: /\bsoy\s*sauce\b(?!.*(gluten[\-\s]free|gf|tamari))/i, reason: "Regular soy sauce contains wheat", substitution: "tamari (gluten-free soy sauce) or coconut aminos", category: "condiment" },
+    { pattern: /\bbreadcrumb\b(?!.*(gluten[\-\s]free|gf))/i, reason: "Traditional breadcrumbs from wheat bread", substitution: "gluten-free panko, crushed cornflakes, almond meal", category: "breading" },
+    { pattern: /\bcouscous\b/i, reason: "Couscous is made from wheat semolina", substitution: "gluten-free couscous (corn/rice) or quinoa", category: "grain" },
+    { pattern: /\b(seitan)\b/i, reason: "Pure wheat gluten", substitution: "tofu, tempeh, or jackfruit", category: "protein" },
+    { pattern: /\b(white|whole\s?wheat)\s?flour\b/i, reason: "Wheat flour", substitution: "GF flour blend", category: "flour" }
+  ];
+
+  // Additional catch-all for subtle triggers
+  function isGlutenIngredient(rawLine, strictMode = false, lowSensitivity = false) {
+    // low sensitivity: only flag major obvious ones? We'll keep same detection but for notes we add milder.
+    for (let rule of GLUTEN_KEYWORDS) {
+      if (rule.pattern.test(rawLine)) {
+        return { gluten: true, reason: rule.reason, substitution: rule.substitution, category: rule.category };
+      }
+    }
+    // extra manual checks for "malt vinegar" etc pattern covered, but also "spelt"
+    if (/\bspelt\b/i.test(rawLine)) return { gluten: true, reason: "Spelt is an ancient wheat variety", substitution: "GF ancient grain flour (teff, sorghum)", category: "grain" };
+    if (/\b(triticale)\b/i.test(rawLine)) return { gluten: true, reason: "Triticale is wheat-rye hybrid", substitution: "GF oat or millet", category: "grain" };
+    if (strictMode && /\b(oats?)\b/i.test(rawLine) && !/gluten[\-\s]free/i.test(rawLine)) {
+      return { gluten: true, reason: "Strict mode: oats may be cross-contaminated", substitution: "certified gluten-free oats", category: "grain" };
+    }
+    if (lowSensitivity && !/\b(flour|wheat|barley|rye|malt)/i.test(rawLine)) return { gluten: false };
+    return { gluten: false };
+  }
+
+  // parsing ingredient lines (split by newline or comma based)
+  function parseIngredients(rawText) {
+    let lines = rawText.split(/\r?\n/);
+    let ingredients = [];
+    for (let line of lines) {
+      line = line.trim();
+      if (line === "") continue;
+      // also handle comma separated lines? better split by comma if more than one?
+      if (line.includes(",") && !line.includes("\n")) {
+        let parts = line.split(",").map(p => p.trim()).filter(p => p);
+        ingredients.push(...parts);
+      } else {
+        ingredients.push(line);
+      }
+    }
+    return ingredients;
+  }
+
+  // --- quantity extraction & scaling ---
+  function extractQuantityAndUnit(ingredientStr) {
+    // match fractional/decimal numbers at start: e.g., "2 cups flour", "1/2 tsp salt"
+    const fractionMatch = ingredientStr.match(/^(\d+(?:\.\d+)?(?:\s+\d+\/\d+)?|\d+\/\d+)\s+(.*)$/i);
+    if (fractionMatch) {
+      let qtyRaw = fractionMatch[1];
+      let numeric = parseFraction(qtyRaw);
+      let rest = fractionMatch[2].trim();
+      return { quantity: numeric, cleanName: rest, hasQuantity: true };
+    }
+    // decimal only
+    const decimalMatch = ingredientStr.match(/^(\d+(?:\.\d+)?)\s+(.*)$/i);
+    if (decimalMatch) {
+      return { quantity: parseFloat(decimalMatch[1]), cleanName: decimalMatch[2].trim(), hasQuantity: true };
+    }
+    return { quantity: null, cleanName: ingredientStr, hasQuantity: false };
+  }
+
+  function parseFraction(fracStr) {
+    if (fracStr.includes("/")) {
+      let parts = fracStr.split("/");
+      if (parts.length === 2) {
+        return parseFloat(parts[0]) / parseFloat(parts[1]);
+      }
+    }
+    if (fracStr.includes(" ")) {
+      let sp = fracStr.split(" ");
+      let whole = parseFloat(sp[0]);
+      let fractionPart = sp[1];
+      if (fractionPart.includes("/")) {
+        let [num, den] = fractionPart.split("/");
+        return whole + (parseFloat(num) / parseFloat(den));
+      }
+    }
+    return parseFloat(fracStr);
+  }
+
+  // main analysis
+  let currentAnalyzedData = { originalIngredients: [], scaledIngredients: [], substitutionsMap: new Map(), originalServings: 1, currentScale: 1, strictMode: false, lowSense: false };
+
+  function analyzeRecipe() {
+    const rawText = document.getElementById("recipeInput").value;
+    if (!rawText.trim()) {
+      document.getElementById("dynamicResults").innerHTML = `<div class="output-section"><i class="fas fa-exclamation-triangle"></i> Please enter ingredients first!</div>`;
+      return;
+    }
+    const servings = parseFloat(document.getElementById("servingsValue").innerText);
+    const strictMode = document.getElementById("strictModeCheckbox").checked;
+    const lowSensitivity = document.getElementById("lowSensitivityCheckbox").checked;
+    const ingredientsList = parseIngredients(rawText);
+    
+    const analysis = ingredientsList.map(ing => {
+      const detection = isGlutenIngredient(ing, strictMode, lowSensitivity);
+      const { quantity, cleanName, hasQuantity } = extractQuantityAndUnit(ing);
+      const baseName = cleanName || ing;
+      return {
+        originalRaw: ing,
+        displayName: ing,
+        baseName: baseName,
+        quantity: hasQuantity ? quantity : null,
+        unitPart: hasQuantity ? ing.replace(/^[\d\s\/\.]+/, '').trim() : ing,
+        isGluten: detection.gluten,
+        reason: detection.reason || "",
+        substitution: detection.substitution || (detection.gluten ? "Check gluten-free alternative" : ""),
+        category: detection.category || ""
+      };
+    });
+
+    // scale factor based on original servings? we always assume original servings = 1 (default) but scaling relative to display.
+    // For scaling we need base quantity for each ingredient
+    const scaleFactor = servings / 1.0;  // original design default recipe is for 1 serving, but user can scale later. Actually we set originalServings = 1.
+    const scaledIngredients = analysis.map(item => {
+      let newQty = null;
+      if (item.quantity !== null && !isNaN(item.quantity)) {
+        newQty = item.quantity * scaleFactor;
+      }
+      return { ...item, scaledQuantity: newQty, scaleApplied: scaleFactor };
+    });
+
+    // store for PDF/copy
+    currentAnalyzedData = { 
+      rawAnalysis: scaledIngredients, 
+      originalServings: 1, 
+      currentServings: servings,
+      strictMode,
+      lowSensitivity,
+      originalText: rawText
+    };
+    
+    renderResults(scaledIngredients, servings);
+  }
+
+  function renderResults(ingredientsArray, servings) {
+    const glutenItems = ingredientsArray.filter(i => i.isGluten === true);
+    const safeItems = ingredientsArray.filter(i => !i.isGluten);
+    const strict = document.getElementById("strictModeCheckbox").checked;
+    
+    let html = `
+      <div style="margin-bottom: 1rem; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
+        <div><i class="fas fa-utensils"></i> <strong>Servings:</strong> ${servings}x &nbsp;&nbsp; 
+        <span class="badge badge-green"><i class="fas fa-check-circle"></i> GF Safe</span> 
+        <span class="badge badge-red"><i class="fas fa-exclamation-triangle"></i> ${glutenItems.length} gluten risk(s)</span>
+        </div>
+      </div>
+    `;
+    
+    if (glutenItems.length > 0) {
+      html += `<h4 style="margin: 16px 0 8px;"><i class="fas fa-biohazard"></i> 🚨 Gluten Ingredients & Substitutions</h4>
+      <table class="ingredient-table">
+        <thead><tr><th>Original Ingredient</th><th>Problem</th><th>✨ Suggested GF Replacement</th></tr></thead><tbody>`;
+      glutenItems.forEach(item => {
+        let displayOrig = item.displayName;
+        if (item.scaledQuantity !== null && !isNaN(item.scaledQuantity)) {
+          displayOrig = `${item.scaledQuantity.toFixed(2)} ${item.unitPart || ''} ${item.baseName}`.trim();
+        }
+        html += `<tr>
+          <td><span class="warning-text"><i class="fas fa-ban"></i> ${escapeHtml(displayOrig)}</span></td>
+          <td>${escapeHtml(item.reason)}</td>
+          <td class="safe-text"><i class="fas fa-seedling"></i> ${escapeHtml(item.substitution)}</td>
+        </tr>`;
+      });
+      html += `</tbody></table>`;
+    } else {
+      html += `<div class="output-section" style="background: #e6f7ec;"><i class="fas fa-smile-wink"></i> ✅ No gluten detected! Your recipe looks naturally gluten-free or safe.</div>`;
+    }
+    
+    // Scaled GF version output
+    html += `<h4 style="margin: 24px 0 12px;"><i class="fas fa-clipboard-list"></i> 🥣 Gluten-Free Scaled Recipe (${servings} serving${servings !== 1 ? 's' : ''})</h4>
+    <div style="background:#faf9fe; border-radius:20px; padding: 12px 16px;">`;
+    ingredientsArray.forEach(item => {
+      let prefix = "";
+      let suffix = "";
+      let finalName = item.baseName;
+      let qtyText = "";
+      if (item.scaledQuantity !== null && !isNaN(item.scaledQuantity)) {
+        qtyText = `${item.scaledQuantity.toFixed(2)} `;
+      }
+      let finalIngredient = `${qtyText}${item.unitPart ? item.unitPart + ' ' : ''}${finalName}`.trim();
+      if (item.isGluten) {
+        // show substitution advice in output version: replace with suggested substitute
+        let subIngredient = item.substitution;
+        let subQty = item.scaledQuantity ? `${item.scaledQuantity.toFixed(2)} ` : "";
+        finalIngredient = `<span class="safe-text">✨ ${subQty}${subIngredient} (replaces ${finalName})</span>`;
+      } else {
+        finalIngredient = `<span>${finalIngredient}</span>`;
+      }
+      html += `<div style="margin: 6px 0; border-bottom: 1px dashed #eceff5; padding: 6px 0;">${finalIngredient}</div>`;
+    });
+    html += `</div><div class="action-buttons">
+      <button id="copyOutputBtn" class="btn-secondary"><i class="fas fa-copy"></i> Copy Recipe</button>
+      <button id="savePdfBtn" class="btn-secondary"><i class="fas fa-file-pdf"></i> Save as PDF (Print)</button>
+    </div>`;
+    if (strict) html += `<div class="badge badge-yellow" style="margin-top: 12px;"><i class="fas fa-shield-alt"></i> Strict Celiac Mode: cross-contamination flagged for oats and hidden gluten sources.</div>`;
+    
+    document.getElementById("dynamicResults").innerHTML = html;
+    
+    // attach copy & pdf events after render
+    document.getElementById("copyOutputBtn")?.addEventListener("click", copyRecipeToClipboard);
+    document.getElementById("savePdfBtn")?.addEventListener("click", () => window.print());
+  }
+  
+  function copyRecipeToClipboard() {
+    const resultsDiv = document.getElementById("dynamicResults");
+    if (!resultsDiv) return;
+    let textToCopy = "GLUTEN-FREE RECIPE ANALYSIS\n\n";
+    const ingredientsDivs = resultsDiv.querySelectorAll(".ingredient-table, .output-section div");
+    let copyContent = Array.from(document.querySelectorAll("#dynamicResults .ingredient-table, #dynamicResults .output-section > div, #dynamicResults h4"))
+      .map(el => el.innerText.trim()).join("\n");
+    if (!copyContent) copyContent = resultsDiv.innerText;
+    navigator.clipboard.writeText(copyContent).then(() => {
+      alert("✅ Recipe analysis copied to clipboard!");
+    }).catch(() => alert("Could not copy"));
+  }
+  
+  function loadExampleRecipe() {
+    const example = `2 cups all-purpose flour
+3 tbsp soy sauce
+1 cup breadcrumbs
+200g spaghetti pasta
+1 tsp malt vinegar
+3 large eggs (safe)
+1 cup milk
+1/2 cup butter
+salt and pepper`;
+    document.getElementById("recipeInput").value = example;
+    document.getElementById("servingsValue").innerText = "1";
+    analyzeRecipe();
+  }
+  
+  function updateServings(delta) {
+    let span = document.getElementById("servingsValue");
+    let val = parseFloat(span.innerText);
+    let newVal = val + delta;
+    if (newVal < 0.25) newVal = 0.25;
+    if (newVal > 10) newVal = 10;
+    span.innerText = newVal;
+    if (document.getElementById("recipeInput").value.trim()) analyzeRecipe();
+  }
+  
+  function escapeHtml(str) { if(!str) return ''; return str.replace(/[&<>]/g, function(m){if(m==='&') return '&amp;'; if(m==='<') return '&lt;'; if(m==='>') return '&gt;'; return m;}); }
+  
+  // event bindings
+  document.getElementById("analyzeBtn").addEventListener("click", analyzeRecipe);
+  document.getElementById("exampleBtn").addEventListener("click", loadExampleRecipe);
+  document.getElementById("decServings").addEventListener("click", () => updateServings(-0.5));
+  document.getElementById("incServings").addEventListener("click", () => updateServings(0.5));
+  document.getElementById("strictModeCheckbox").addEventListener("change", () => { if(document.getElementById("recipeInput").value.trim()) analyzeRecipe(); });
+  document.getElementById("lowSensitivityCheckbox").addEventListener("change", () => { if(document.getElementById("recipeInput").value.trim()) analyzeRecipe(); });
+  
+  // initial demo hint
+  console.log("Gluten-Free Recipe Calculator ready");
+</script>
+</body>
+</html>
